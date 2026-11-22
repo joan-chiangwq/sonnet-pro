@@ -1,0 +1,22 @@
+{
+  "initialized": true,
+  "init_commit": "0af9543c5dda36385ee6dccd7df614ad80d4f808",
+  "backfill": "skipped",
+  "changelog": {
+    "path": "CHANGELOG.md",
+    "protocol": null,
+    "last_number": 35
+  },
+  "workflows": {
+    "enabled": false,
+    "release_file": "release.yml",
+    "deploy_file": "deploy.yml",
+    "environments": [
+      "staging",
+      "production"
+    ],
+    "auto": "none"
+  },
+  "last_logged_commit": "535e6599ed5f0b469af60cd87ffaae5b0269b2f0",
+  "gate_mode": "full"
+}
