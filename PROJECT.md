@@ -3,7 +3,7 @@
 <!-- placeholder: `start` fills this from templates/<stack>/. Owner may veto any default. -->
 
 ## Stack
-- Kind: <web | iphone | backend>
+- Kind: <web | apple | android | flutter | backend>
 - Language & framework: <…>
 
 ## Checks (run by scripts/check.sh, in order)

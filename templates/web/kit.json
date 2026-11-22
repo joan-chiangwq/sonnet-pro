@@ -1,5 +1,11 @@
 {
   "stack": "web — Next.js, TypeScript, Vitest",
+  "standards": [
+    "typescript",
+    "react",
+    "nextjs",
+    "css"
+  ],
   "checks": [
     "npx eslint . --ignore-pattern 'tests/acceptance/**'",
     "npx tsc --noEmit",

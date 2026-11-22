@@ -38,7 +38,7 @@ and hooks enforce so nobody has to remember them.
 | Existing documents (PRD, notes, sketches)? | Read first; fills the rest where it can |
 | The app in one sentence | `IDEA.md` title line |
 | Who it's for, and the problem it solves | `IDEA.md` → Who & why |
-| Web, iPhone, or backend/API? | Stack, checks, defaults (from `templates/`) |
+| Web, iPhone, Android, both phones, or backend/API? | Stack, checks, defaults (from `templates/`) |
 | The 3–5 things a user must be able to do in v1 | One stage each |
 | What must never happen; what's out of scope | Project rules; `Careful: yes` stages |
 
@@ -106,17 +106,23 @@ The hooks are general. Setup tailors them through `.claude/kit.json` only:
 `checks` (lint → types → tests → build), `acceptance` (runs one stage's bar;
 `{stage}` is replaced), `acceptance_proof` (text proving tests ran),
 `acceptance_dir`, `code_exts`, `config_files` (treated as code), `always_allowed`
-(lock files), `preview` (how the owner sees the app), `stack`. Setup also adds
+(lock files), `preview` (how the owner sees the app), `stack`, `standards` (which
+coding rulebooks agents load). Setup also adds
 the stack's tools to the allow list in `.claude/settings.json`. Starting points
-live in `templates/web|iphone|backend/`. Project-specific rules (folder layout,
+live in `templates/web|apple|android|flutter|backend/`. Project-specific rules (folder layout,
 "never" rules) go in `PROJECT.md`. Loosening a hook or raising `max_tickets`
 above 5 is not tailoring — it needs the owner, and the kit tests must still pass.
 
 ## 8. Coding standards — `cook`
 
 Every code activity (writing, fixing, reviewing, writing tests) starts with the
-`cook` skill, which loads only the standards matching the task. It ships in
-`.claude/skills/cook/`. Source and updates: https://github.com/ndisisnd/cook
+`cook` skill. Agents take its **fast path**: `cook_quick.py` reads the
+project's `standards` list and hands back only the must-follow (P0) rules for
+that stack, plus at most three rule files the task clearly needs (picked by
+keywords and file names), within a size cap. Everything else is listed by name,
+to open only if needed. Agents never read cook's full protocol (~1,700 words).
+It ships in `.claude/skills/cook/`; the `android` rulebook and `cook_quick.py`
+are kit additions. Source and updates: https://github.com/ndisisnd/cook
 
 ## 9. Git
 

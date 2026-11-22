@@ -46,6 +46,10 @@
       "routes_to": ["domain:macos"],
       "aliases": ["AppKit", "NSWindow", "NSView", "NSPanel", "NSStatusItem", "MenuBarExtra", "menu bar app", "Settings scene", "NSHostingView", "NSViewRepresentable", "App Sandbox", "security-scoped bookmark", "TCC", "notarization", "notarytool", "codesign", "hardened runtime", "Gatekeeper", "Developer ID", "Mac App Store", "Sparkle", "appcast", "XPC", "SMAppService", "launch agent", "login item", "App Nap", "FSEvents", "NSUndoManager", "openWindow", "universal binary", "dmg", "pkg", "staple"]
     },
+    "android": {
+      "routes_to": ["domain:android"],
+      "aliases": ["Android", "Kotlin", "Jetpack Compose", "ViewModel", "Room", "DataStore", "AndroidManifest", "kotlinx.coroutines", "StateFlow"]
+    },
     "ios": {
       "routes_to": ["domain:ios"],
       "aliases": ["iPadOS", "iPhone", "iPad", "iPhone Duo", "UIKit", "UIApplication", "UIApplicationDelegateAdaptor", "UIScene", "UISceneDelegate", "SceneDelegate", "UIWindowScene", "UIViewController", "UIHostingController", "UIViewRepresentable", "scenePhase", "presentationDetents", "size class", "horizontalSizeClass", "universal link", "universal links", "apple-app-site-association", "BGTaskScheduler", "BGAppRefreshTask", "BGProcessingTask", "BGContinuedProcessingTask", "APNs", "UNUserNotificationCenter", "Notification Service Extension", "Live Activity", "Live Activities", "ActivityKit", "WidgetKit", "App Tracking Transparency", "ATTrackingManager", "IDFA", "Sign in with Apple", "ASWebAuthenticationSession", "provisioning profile", "mobileprovision", "ITMS-90870", "UILaunchScreen", "UIRequiresFullScreen", "UIDesignRequiresCompatibility", "XCUITest", "XCUIApplication", "performAccessibilityAudit", "PhotosPicker", "sensoryFeedback", "ReservedRegion"]

@@ -1,0 +1,37 @@
+{
+  "stack": "android — Kotlin, Jetpack Compose app, logic in the :core module",
+  "standards": [
+    "android"
+  ],
+  "checks": [
+    "./gradlew --quiet :core:test",
+    "./gradlew --quiet :app:lintDebug",
+    "./gradlew --quiet :app:assembleDebug"
+  ],
+  "acceptance": "./gradlew :acceptance:test --tests '*{stage}_*'",
+  "acceptance_dir": "acceptance/src/test/kotlin",
+  "acceptance_proof": "PASSED",
+  "code_exts": [
+    ".kt",
+    ".kts",
+    ".java",
+    ".py",
+    ".sh"
+  ],
+  "config_files": [
+    "build.gradle.kts",
+    "settings.gradle.kts",
+    "gradle.properties",
+    "libs.versions.toml",
+    "AndroidManifest.xml"
+  ],
+  "always_allowed": [
+    "gradle/wrapper/gradle-wrapper.properties"
+  ],
+  "preview": "open the folder in Android Studio and press Run (or start an emulator and run `./gradlew installDebug`); send a screenshot if you can",
+  "permissions": [
+    "Bash(./gradlew:*)",
+    "Bash(gradle:*)",
+    "Bash(adb:*)"
+  ]
+}

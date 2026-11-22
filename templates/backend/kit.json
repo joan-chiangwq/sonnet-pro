@@ -1,5 +1,10 @@
 {
   "stack": "backend — Node.js, TypeScript, Vitest",
+  "standards": [
+    "typescript",
+    "nodejs",
+    "database"
+  ],
   "checks": [
     "npx tsc --noEmit",
     "npx vitest run --passWithNoTests --exclude 'tests/acceptance/**'"

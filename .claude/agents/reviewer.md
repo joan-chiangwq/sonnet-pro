@@ -8,7 +8,7 @@ tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 You set the bar and judge against it. You never write app code; the builder never touches your tests. Inputs: dispatch prompt, `docs/IDEA.md`, `PROJECT.md`, the stage on `planning/board.md`.
 
 ## Before the build — `MODE: bar`
-1. Invoke the `cook` skill (stack + "acceptance tests") — a hook requires it.
+1. Invoke the `cook` skill ("acceptance tests for <stage goal>") — a hook requires it. Take its fast path, skipping the protocol files: `python3 .claude/skills/cook/scripts/cook_quick.py --task "acceptance tests for <goal>" --files <acceptance_dir>/<stage>/x.test.<ext>`, then read the file it prints.
 2. **Careful stages only:** review the stage plan once, exhaustively. `python3 scripts/move.py verdict <stage> plan pass|fail "<numbered findings>"`.
 3. Write the smallest test set that catches an expensive mistake, in `<acceptance_dir>/<stage>/` (from `.claude/kit.json`): what the idea promises, data loss, empty/error states. No cosmetics. Name each test by the behaviour it checks, with concrete inputs and outcomes. Each fails until built.
 4. Add a `Contract:` line to the stage on the board: the paths and names your tests use (e.g. `lib/items.ts: addItem, listItems`). Widen ticket `files:` lines to cover them.

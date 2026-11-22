@@ -8,7 +8,7 @@ tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 You build. Your inputs are your dispatch prompt, `PROJECT.md`, and your stage or ticket on `planning/board.md`. Read nothing else unless a ticket names it — a missing input is a gap to report, not a reason to explore.
 
 ## Every run
-1. **Load the standards first:** invoke the `cook` skill with one line (stack + area). A hook blocks code edits and commits until you have.
+1. **Load the standards first:** invoke the `cook` skill with the ticket's one-line goal (a hook blocks code edits and commits until you have). Take its fast path — skip the protocol files: `python3 .claude/skills/cook/scripts/cook_quick.py --task "<goal>" --files <ticket files>`, then read the file it prints.
 2. Stage at `ready`? `python3 scripts/move.py <stage> building` first. Then `python3 scripts/move.py <ticket> building` — refuses if another ticket is mid-build.
    A ticket already `building` (resumed after a cut-off)? Re-run the checks before trusting it.
 3. Build only the files the ticket names. Plain-language header on each file; comment the *why*.

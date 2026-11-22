@@ -20,7 +20,7 @@ understood in 3–5 bullets so they can correct you.
 One message, numbered, each with an example answer:
 1. The app in one sentence.
 2. Who it's for and the problem it solves for them.
-3. What kind of app: **web**, **iPhone**, or **backend/API**. (Recommend web if unsure: no store approval, works everywhere.)
+3. What kind of app: **web**, **iPhone/iPad** (apple), **Android**, **both phones** (flutter), or **backend/API**. (Recommend web if unsure: no store approval, works everywhere. Both phones from one codebase: flutter.)
 4. The 3–5 things a user must be able to do in version 1.
 5. What must never happen, and what's out of scope for now.
 
@@ -30,7 +30,8 @@ No technical questions. You choose; they veto.
 1. Merge `templates/<kind>/kit.json` into `.claude/kit.json` (keep keys the
    template doesn't set; leave out its `permissions` key). Adjust only:
    `checks`, `acceptance`, `acceptance_proof`, `acceptance_dir`, `code_exts`,
-   `config_files`, `always_allowed`, `preview`, `stack`. Never remove hooks or
+   `config_files`, `always_allowed`, `preview`, `stack`, `standards` (the coding
+   rulebooks agents load — add `database` or `supabase` if the idea needs one). Never remove hooks or
    raise `max_tickets` above 5.
 2. Add the template's `permissions` entries to `permissions.allow` in
    `.claude/settings.json`, so the owner isn't asked to approve every build
