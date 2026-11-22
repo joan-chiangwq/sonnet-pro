@@ -2,38 +2,17 @@
   "permissions": {
     "allow": [
       "Bash(python3 scripts/*)",
-      "Bash(bash scripts/*)",
-      "Bash(scripts/sensors.sh*)",
+      "Bash(python3 -m unittest*)",
       "Bash(git status:*)",
       "Bash(git log:*)",
       "Bash(git diff:*)",
       "Bash(git show:*)",
       "Bash(git branch:*)",
-      "Bash(git ls-files:*)",
-      "Bash(git rev-parse:*)",
-      "Bash(git rev-list:*)",
-      "Bash(git check-ignore:*)",
-      "Bash(git worktree list:*)",
-      "Bash(git stash list:*)",
-      "Bash(git blame:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(git switch:*)",
-      "Bash(git checkout:*)",
       "Bash(git merge:*)",
-      "Bash(git rebase:*)",
-      "Bash(git cherry-pick:*)",
       "Bash(git stash:*)",
-      "Bash(git tag:*)",
-      "Bash(git worktree:*)",
-      "Bash(git restore:*)",
-      "Bash(git mv:*)",
-      "Bash(swift:*)",
-      "Bash(xcodebuild:*)",
-      "Bash(xcrun:*)",
-      "Bash(swiftformat:*)",
-      "Bash(swiftlint:*)",
-      "Bash(open:*)",
       "Bash(ls:*)",
       "Bash(cat:*)",
       "Bash(head:*)",
@@ -42,135 +21,39 @@
       "Bash(rg:*)",
       "Bash(find:*)",
       "Bash(wc:*)",
-      "Bash(sed:*)",
-      "Bash(awk:*)",
-      "Bash(sort:*)",
-      "Bash(uniq:*)",
-      "Bash(cut:*)",
-      "Bash(tr:*)",
-      "Bash(nl:*)",
-      "Bash(paste:*)",
-      "Bash(expand:*)",
-      "Bash(printf:*)",
-      "Bash(echo:*)",
-      "Bash(diff:*)",
-      "Bash(basename:*)",
-      "Bash(dirname:*)",
-      "Bash(xargs:*)",
-      "Bash(pbcopy:*)",
-      "Bash(true)",
-      "Bash(test:*)",
-      "Bash(mkdir -p /private/tmp/claude-501/*)",
-      "Bash(cp:*)",
-      "Bash(mktemp:*)",
-      "Bash(python3 Tools/data-pipeline/pipeline.py fetch*)"
+      "Bash(mkdir:*)"
     ],
     "deny": [
-      "Bash(git push:*)",
       "Bash(git reset --hard:*)",
       "Bash(git clean:*)",
-      "Bash(rm -rf:*)",
-      "Bash(rm -r:*)",
-      "Bash(curl:*)",
-      "Bash(wget:*)",
-      "Bash(ssh:*)",
-      "Read(./config/dev.json)",
-      "Read(./config/prod.json)"
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(rm -rf:*)"
     ]
-  },
-  "worktree": {
-    "baseRef": "head"
   },
   "hooks": {
     "PreToolUse": [
       {
         "matcher": "Agent",
         "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/gate_dispatch.py\""
-          }
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/gate_dispatch.py\"" }
         ]
       },
       {
-        "matcher": "Edit|Write",
+        "matcher": "Edit|Write|NotebookEdit",
         "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/protect_board.py\""
-          },
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/freeze_prd.py\""
-          },
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/require_cook.py\""
-          }
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/protect_board.py\"" },
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard_lanes.py\"" },
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/require_cook.py\"" }
         ]
       },
       {
         "matcher": "Bash",
         "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard_commit_scope.py\""
-          },
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard_push.py\""
-          },
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard_commit_detail.py\""
-          },
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/require_cook.py\""
-          }
-        ]
-      },
-      {
-        "matcher": "SendMessage",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/resume_log_reminder.py\""
-          }
-        ]
-      },
-      {
-        "matcher": "NotebookEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/require_cook.py\""
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/prd_consistency.py\""
-          },
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/format_on_edit.py\""
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/pipeline-pulse.py\" stop-hook"
-          }
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/protect_board.py\"" },
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard_lanes.py\"" },
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard_git.py\"" },
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/require_cook.py\"" }
         ]
       }
     ]
