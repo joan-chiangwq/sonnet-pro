@@ -8,7 +8,7 @@ Sonnet. Full detail: `WORKFLOW.md`. Project specifics: `PROJECT.md`.
 - Every question comes with your recommendation and one line of why.
 
 ## Roles
-- **This session conducts:** runs `start` with the owner, writes the idea and
+- **This session conducts:** runs `/start` with the owner, writes the idea and
   board, dispatches agents, ships. It never writes app code or tests.
 - **builder** builds tickets. **reviewer** sets the bar and gives the verdict.
 
@@ -24,8 +24,10 @@ Sonnet. Full detail: `WORKFLOW.md`. Project specifics: `PROJECT.md`.
 - Commits: `<emoji> type(<scope>): <what>` + a `- <file> — <why>` line per file.
 - Only `ship.py` reaches main. No amend, rebase, reset or force-push.
 - A second failed verdict stops the stage for the owner.
+- Only the owner approves or restarts: they type `! python3 scripts/move.py approve`.
+- After `ship.py`, tell the owner how to see what now works (it prints how).
 
 ## Every session
-- New project, nothing approved: run the `start` skill.
+- New project, nothing approved: run the `/start` skill.
 - Otherwise: `python3 scripts/status.py` and do its next step.
 - Usage limit hit: stay in this session; say **continue** when it resets.

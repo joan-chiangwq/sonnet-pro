@@ -1,12 +1,37 @@
 {
   "stack": "web — Next.js, TypeScript, Vitest",
   "checks": [
-    "npm run lint",
+    "npx eslint . --ignore-pattern 'tests/acceptance/**'",
     "npx tsc --noEmit",
     "npx vitest run --passWithNoTests --exclude 'tests/acceptance/**'",
-    "npm run build"
+    "npx next build"
   ],
   "acceptance": "npx vitest run tests/acceptance/{stage}",
   "acceptance_dir": "tests/acceptance",
-  "code_exts": [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".css", ".scss", ".sql", ".py", ".sh"]
+  "code_exts": [
+    ".ts",
+    ".tsx",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".cjs",
+    ".css",
+    ".scss",
+    ".sql",
+    ".py",
+    ".sh"
+  ],
+  "preview": "run `npm run dev` and open http://localhost:3000 (send a screenshot if you can take one)",
+  "acceptance_proof": "Tests\\s+(\\d+ failed \\| )?[1-9]\\d* passed",
+  "config_files": [
+    "package.json",
+    "tsconfig*.json",
+    "*.config.*",
+    ".eslintrc*"
+  ],
+  "permissions": [
+    "Bash(npm:*)",
+    "Bash(npx:*)",
+    "Bash(node:*)"
+  ]
 }

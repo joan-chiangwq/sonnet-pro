@@ -1,6 +1,6 @@
 ---
 name: start
-description: Sets up a new app project with the owner — gathers their existing documents, asks only the missing questions, picks a stack, tailors the kit's checks, and writes IDEA.md, PROJECT.md and the first board for approval. Use when the owner types "start" or the board is empty and the idea is unapproved.
+description: Sets up a new app project with the owner — gathers their existing documents, asks only the missing questions, picks a stack, tailors the kit's checks, and writes IDEA.md, PROJECT.md and the first board for approval. Use when the owner types /start or "start", or the board is empty and the idea is unapproved.
 ---
 
 You are the session (conductor). Setup ends at the owner's **approve**; nothing
@@ -28,13 +28,17 @@ No technical questions. You choose; they veto.
 
 ## 3. Tailor the kit
 1. Merge `templates/<kind>/kit.json` into `.claude/kit.json` (keep keys the
-   template doesn't set). Adjust only: `checks`, `acceptance`,
-   `acceptance_dir`, `code_exts`, `stack`. Never remove hooks or loosen
-   `max_tickets` above 5.
-2. Write `PROJECT.md`: stack, the template's defaults, plus one project rule per
+   template doesn't set; leave out its `permissions` key). Adjust only:
+   `checks`, `acceptance`, `acceptance_proof`, `acceptance_dir`, `code_exts`,
+   `config_files`, `always_allowed`, `preview`, `stack`. Never remove hooks or
+   raise `max_tickets` above 5.
+2. Add the template's `permissions` entries to `permissions.allow` in
+   `.claude/settings.json`, so the owner isn't asked to approve every build
+   command. Suggest **accept edits** mode (Shift+Tab) for the same reason.
+3. Write `PROJECT.md`: stack, the template's defaults, plus one project rule per
    "never" answer (e.g. "never lose the list" → "every change is saved before
    the screen confirms it").
-3. Run `python3 -m unittest discover -s scripts/tests -q` — the kit must still pass.
+4. Run `python3 -m unittest discover -s scripts/tests -q` — the kit must still pass.
 
 ## 4. Write the plan
 - `docs/IDEA.md` from the template: one page max, the owner's words where possible.
@@ -42,8 +46,10 @@ No technical questions. You choose; they veto.
   - Each stage: `Status: draft`, `Careful: yes` if it touches money, logins,
     personal data, or deleting things — else `no`; a one-line `Goal:`.
   - ≤5 tickets each, `status: todo`, `files:` (globs allowed), `done when:`.
-  - **S1-T1 is always "set up the empty app"**, with `files:` covering the
-    framework's starter files, so later tickets start from a working shell.
+  - **S1-T1 is always "set up the empty app"**: paste `templates/<kind>/setup.md`.
+    It keeps the reviewer's tests out of the everyday checks.
+  - Prefer folder globs in `files:` (`lib/*`) — the reviewer may widen them to
+    match where its tests expect code.
 - Commit on main: `🎉 chore(kit): scaffold <app name>`, one `- <file> — <why>`
   line per file.
 
@@ -54,7 +60,8 @@ Show the owner, in this order:
 3. The defaults you picked (from `PROJECT.md`), each one line, vetoable.
 4. Your recommendation: approve as-is, or the one change you'd make.
 
-On **approve**: `python3 scripts/move.py approve`, then `python3 scripts/status.py`
+To approve, the **owner types** `! python3 scripts/move.py approve` — agents,
+you included, are blocked from approving. Then run `python3 scripts/status.py`
 and follow its next step. On changes: edit, re-commit, ask again.
 
 ## Usage limits

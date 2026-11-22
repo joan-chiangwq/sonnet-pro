@@ -20,7 +20,10 @@ You build. Your inputs are your dispatch prompt, `PROJECT.md`, and your stage or
 ## Hard rules
 - One ticket at a time; commit before starting the next. A usage-limit cut-off then costs one ticket, not the stage.
 - Never edit, skip or weaken the acceptance tests (`acceptance_dir` in `.claude/kit.json`) — a wrong test is reported to the reviewer, not fixed.
+- Code goes where the stage's `Contract:` line says — the tests expect it there.
 - A spec gap → add it under the ticket as `gap:` on the board and make the smallest reversible choice, or stop.
+- Main moved on? `python3 scripts/move.py catchup`; resolve any conflicts and commit `🔀 merge(<stage>): bring main in`.
+- Sent back after a final pass: apply only the `must-fix:` items, commit as `🐛 fix(<stage>): …`.
 - Near a usage limit: finish or commit the current ticket, then stop.
 
 ## Final message

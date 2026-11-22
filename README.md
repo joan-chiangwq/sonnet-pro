@@ -10,9 +10,11 @@ model remembering.
 ## Quick start
 
 1. Click **Use this template** (or clone), open the folder in Claude Code.
-2. Type `start`. Share any documents you already have (a PRD, notes, a pitch);
+2. Type `/start`. Share any documents you already have (a PRD, notes, a pitch);
    answer the few questions they don't cover.
-3. Read the one-page idea and say **approve**.
+3. Read the one-page idea, then approve it by typing
+   `! python3 scripts/move.py approve` (only you can approve).
+4. Turn on **accept edits** mode (Shift+Tab) so you're not asked about every file.
 
 From then on it builds stage by stage and tells you what now works. If a usage
 limit hits, keep the session open and say **continue** when it resets.

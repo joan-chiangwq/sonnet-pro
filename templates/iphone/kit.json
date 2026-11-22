@@ -1,10 +1,34 @@
 {
   "stack": "iphone — SwiftUI app, logic in the Core Swift package",
   "checks": [
-    "swift test --package-path Core --skip AcceptanceTests",
+    "swift test --package-path Core",
     "xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build -quiet"
   ],
-  "acceptance": "swift test --package-path Core --filter AcceptanceTests.{stage}_",
-  "acceptance_dir": "Core/Tests/AcceptanceTests",
-  "code_exts": [".swift", ".m", ".h", ".py", ".sh"]
+  "acceptance": "swift test --package-path Acceptance --filter {stage}_",
+  "acceptance_dir": "Acceptance/Tests/AcceptanceTests",
+  "acceptance_proof": "(Test run with|Executed) [1-9]\\d* tests?",
+  "code_exts": [
+    ".swift",
+    ".m",
+    ".h",
+    ".py",
+    ".sh"
+  ],
+  "config_files": [
+    "Package.swift",
+    "*.xcodeproj/*",
+    "*.entitlements",
+    "Info.plist"
+  ],
+  "always_allowed": [
+    "Package.resolved",
+    "Core/Package.resolved",
+    "Acceptance/Package.resolved"
+  ],
+  "preview": "open the project in Xcode and press Run (or describe what the simulator shows, with a screenshot if you can)",
+  "permissions": [
+    "Bash(swift:*)",
+    "Bash(xcodebuild:*)",
+    "Bash(xcrun:*)"
+  ]
 }

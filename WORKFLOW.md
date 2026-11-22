@@ -20,13 +20,16 @@ and hooks enforce so nobody has to remember them.
 
 1. Copy the kit (**Use this template** on GitHub, or clone), open the folder in
    Claude Code.
-2. Type `start` (`.claude/skills/start/`). The session first asks for any
+2. Type `/start` (`.claude/skills/start/`). The session first asks for any
    **existing documents** — a PRD, notes, a pitch — and pulls answers from them.
 3. It asks only the questions still unanswered (§3), then tailors the kit (§7)
    and writes `docs/IDEA.md`, `PROJECT.md` and the board.
-4. Say **approve**. Nothing is built before this (hook-enforced).
-5. The session runs stage by stage. `python3 scripts/status.py` always names
-   the next step.
+4. **Approve by typing** `! python3 scripts/move.py approve` yourself. No agent
+   can approve for you (hook-enforced), and nothing is built before it.
+5. The session runs stage by stage and, after each ships, tells you how to see
+   the app. `python3 scripts/status.py` always names the next step.
+6. Tip: turn on **accept edits** mode (Shift+Tab) so you aren't asked about
+   every file the agents write. The safety rules still apply.
 
 ## 3. What the owner provides
 
@@ -54,16 +57,17 @@ draft ─▶ bar ─▶ ready ─▶ building ─▶ review ─(final pass)─�
                             ▲           │
                             └─ final fail (once; twice = stopped for the owner)
 ```
+A careful stage's plan may fail review once; a second plan fail also stops it.
 
 | Step | Who | Evidence `move.py` demands |
 |---|---|---|
 | draft → bar | session | idea approved, ≤5 tickets each with `files:` and `done when:`; cuts `stage/S<n>` from main |
-| bar → ready | reviewer | acceptance tests committed in `tests/acceptance/S<n>/`; careful stages need a plan `pass`; freezes the bar |
+| bar → ready | reviewer | tests committed in `<acceptance_dir>/S<n>/` plus a `Contract:` line (where code goes); careful stages need a plan `pass`; freezes the bar and the tickets' `files:` |
 | ready → building | builder | clean tree on the stage branch |
-| ticket todo → building → built | builder | one at a time; a commit scoped to the ticket; only its `files:` changed; checks green now |
-| building → review | builder | every ticket built; bar unchanged; checks + acceptance green |
-| verdict final | reviewer | re-runs everything; `pass` may list `must-fix:` items applied without re-review |
-| review → shipped | session (`ship.py`) | final `pass`; main merged in and checks green again; then merge + push |
+| ticket todo → building → built | builder | one at a time; a commit scoped to the ticket; only its `files:` (plus lock files) changed; checks green now |
+| building → review | builder | every ticket built; bar unchanged; checks + acceptance green, with proof at least one test ran |
+| verdict final | reviewer | re-runs everything; `pass` may list `must-fix:` items — the builder applies them, no re-review |
+| review → shipped | session (`ship.py`) | final `pass`; main merged in (stops loudly if it can't) and checks green again; then merge, push, and "show the owner" |
 
 Bigger than 5 tickets? Two stages. Changes what a user can do? Standard.
 
@@ -76,7 +80,8 @@ Bigger than 5 tickets? Two stages. Changes what a user can do? Standard.
 | **reviewer** | Writes the bar, reviews careful plans, final verdict | Writes app code |
 
 Dispatch prompts carry `STAGE: S<n>` or `TICKET: Q<n>`; the reviewer also gets
-`MODE: bar` or `MODE: final`. All agents run on Sonnet; on a careful stage the
+`MODE: bar`, `MODE: fix` (repair one of its tests mid-build) or `MODE: final`.
+The **owner** alone types `approve` and `owner … resume` (with `!`). All agents run on Sonnet; on a careful stage the
 session may run the reviewer on Opus if the plan allows — a miss costs most there.
 
 ## 6. What enforces the rules
@@ -85,7 +90,8 @@ session may run the reviewer on Opus if the plan allows — a miss costs most th
 |---|---|
 | Statuses change only via `move.py`/`ship.py`; `state.json` is the truth, the board a copy | `protect_board` hook + `kit.load()` |
 | Agents start only in order; nothing before approval | `gate_dispatch` hook |
-| Builder can't touch the bar; reviewer can't write app code; session can't build | `guard_lanes` hook (edits *and* commits) |
+| Builder can't touch the bar; reviewer can't write app code or settings files; session can't build; only the owner approves | `guard_lanes` hook (edits *and* commits) |
+| Ticket `files:` lists freeze once the bar is set | `protect_board` hook |
 | Code work starts with the `cook` skill | `require_cook` hook |
 | Commit format; no amend, rebase, reset or force-push; nothing pushed to main by hand | `guard_git` hook |
 | Kit stays correct | `python3 -m unittest discover -s scripts/tests` |
@@ -98,7 +104,10 @@ around it.
 
 The hooks are general. Setup tailors them through `.claude/kit.json` only:
 `checks` (lint → types → tests → build), `acceptance` (runs one stage's bar;
-`{stage}` is replaced), `acceptance_dir`, `code_exts`, `stack`. Starting points
+`{stage}` is replaced), `acceptance_proof` (text proving tests ran),
+`acceptance_dir`, `code_exts`, `config_files` (treated as code), `always_allowed`
+(lock files), `preview` (how the owner sees the app), `stack`. Setup also adds
+the stack's tools to the allow list in `.claude/settings.json`. Starting points
 live in `templates/web|iphone|backend/`. Project-specific rules (folder layout,
 "never" rules) go in `PROJECT.md`. Loosening a hook or raising `max_tickets`
 above 5 is not tailoring — it needs the owner, and the kit tests must still pass.
@@ -129,8 +138,11 @@ Every code activity (writing, fixing, reviewing, writing tests) starts with the
 ## 11. When something goes wrong
 
 - **Stage stopped (second fail):** the session brings both verdicts and a
-  recommendation — usually "split the stage" — then `move.py owner S<n> resume`.
-- **Bad acceptance test:** the builder reports it; the reviewer fixes it and
-  runs `move.py rebar S<n>`.
+  recommendation — usually "split the stage" — then the owner types
+  `! python3 scripts/move.py owner S<n> resume "<decision>"`.
+- **Bad acceptance test:** the builder reports it; the session dispatches the
+  reviewer with `MODE: fix`; it fixes the test and runs `move.py rebar S<n>`.
+- **Main moved on / merge clash:** the builder runs `move.py catchup`, resolves,
+  and commits `🔀 merge(S<n>): bring main in`.
 - **Board and state disagree:** someone edited a status by hand. Restore
   `planning/board.md` from git; scripts refuse until it matches.

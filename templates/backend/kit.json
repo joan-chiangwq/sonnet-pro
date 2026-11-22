@@ -6,5 +6,26 @@
   ],
   "acceptance": "npx vitest run tests/acceptance/{stage}",
   "acceptance_dir": "tests/acceptance",
-  "code_exts": [".ts", ".js", ".mjs", ".cjs", ".sql", ".py", ".sh"]
+  "code_exts": [
+    ".ts",
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".sql",
+    ".py",
+    ".sh"
+  ],
+  "preview": "run `npm run dev`, then show one example request and its answer",
+  "acceptance_proof": "Tests\\s+(\\d+ failed \\| )?[1-9]\\d* passed",
+  "config_files": [
+    "package.json",
+    "tsconfig*.json",
+    "*.config.*",
+    ".eslintrc*"
+  ],
+  "permissions": [
+    "Bash(npm:*)",
+    "Bash(npx:*)",
+    "Bash(node:*)"
+  ]
 }
