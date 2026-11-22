@@ -16,7 +16,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _hook import bare, deny, kit, read_input, rel, staged  # noqa: E402
+from _hook import bare, classify, deny, kit, read_input, rel, staged  # noqa: E402
 
 RULE = "require_cook"
 COMMIT_RE = re.compile(r"\bgit\s+(-C\s+\S+\s+)?commit\b")
@@ -25,7 +25,9 @@ HOW = ("invoke the `cook` skill first with a one-line summary of the task (stack
 
 
 def is_code(path_, cfg):
-    return path_ is not None and os.path.splitext(path_)[1].lower() in cfg["code_exts"]
+    """Source files anywhere (tests and kit scripts included) plus build/config files."""
+    return path_ is not None and (os.path.splitext(path_)[1].lower() in cfg["code_exts"]
+                                  or classify(path_, cfg) == "code")
 
 
 def transcript_for(data):

@@ -45,6 +45,9 @@ def commit_message(command):
     return "\n\n".join(parts) if parts else None
 
 
+MERGE_RE = re.compile(r"^\S+ merge\(([A-Za-z0-9_.-]+)\): .{10,}$")
+
+
 def check_commit(command):
     if "--amend" in command:
         return "--amend rewrites a recorded commit; make a new commit instead."
@@ -52,6 +55,10 @@ def check_commit(command):
     if msg is None:
         return "write the message with -m (or -F - and a heredoc) so it can be checked."
     lines = msg.strip().splitlines()
+    if kit.merging():  # finishing `move.py catchup`: the files came from main
+        if lines and MERGE_RE.match(lines[0]):
+            return None
+        return "finish the merge with `🔀 merge(<id>): bring main in`."
     m = SUBJECT_RE.match(lines[0]) if lines else None
     if not m:
         return "subject must be `<emoji> <type>(<scope>): <what>`, e.g. " \

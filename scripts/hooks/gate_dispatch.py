@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """PreToolUse (Agent): builder and reviewer start only in the right order.
 
-  reviewer  needs `STAGE: S<n>` + `MODE: bar` (stage at 'bar')
+  reviewer  needs `STAGE: S<n>` + `MODE: bar`   (stage at 'bar')
+                                 or `MODE: fix`   (stage 'building' or 'review': repair a test)
                                  or `MODE: final` (stage at 'review')
-  builder   needs `STAGE: S<n>` (stage 'ready' or 'building')
+  builder   needs `STAGE: S<n>` (stage 'ready' or 'building', or 'review' after a
+                 final pass, to apply its must-fix items)
                  or `TICKET: Q<n>` (quick ticket 'todo' or 'building')
 Both need the owner's approval of docs/IDEA.md and a board that agrees with
 state.json. Other agent types (search, planning helpers) pass untouched.
@@ -46,18 +48,21 @@ def main():
 
     stage = field(prompt, "STAGE", r"S\d+")
     if agent == "reviewer":
-        mode = field(prompt, "MODE", r"bar|final")
+        mode = field(prompt, "MODE", r"bar|fix|final")
         if not stage or not mode:
-            deny(RULE, "reviewer prompts need `STAGE: S<n>` and `MODE: bar|final`.", agent)
-        need = {"bar": "bar", "final": "review"}[mode]
-        if status_of(stage) != need:
-            deny(RULE, f"MODE: {mode} needs {stage} at '{need}' (it is "
+            deny(RULE, "reviewer prompts need `STAGE: S<n>` and `MODE: bar|fix|final`.", agent)
+        need = {"bar": ("bar",), "fix": ("building", "review"), "final": ("review",)}[mode]
+        if status_of(stage) not in need:
+            deny(RULE, f"MODE: {mode} needs {stage} at {' or '.join(need)} (it is "
                  f"'{status_of(stage)}'). Run `python3 scripts/status.py` for the next step.", stage)
         sys.exit(0)
 
     ticket = field(prompt, "TICKET", r"Q\d+")
     if stage and status_of(stage) in ("ready", "building"):
         sys.exit(0)
+    final = state["items"].get(stage or "", {}).get("verdicts", {}).get("final", {})
+    if stage and status_of(stage) == "review" and final.get("result") == "pass":
+        sys.exit(0)  # applying the pass verdict's must-fix items
     if ticket and status_of(ticket) in ("todo", "building"):
         sys.exit(0)
     target = stage or ticket

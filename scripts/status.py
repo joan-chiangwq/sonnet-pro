@@ -17,7 +17,8 @@ OPEN = ("bar", "ready", "building", "review", "stopped")
 
 def next_step(items, state):
     if not state["approved"]:
-        return "Owner: read docs/IDEA.md, then say approve (session runs `move.py approve`)."
+        return ("Owner: read docs/IDEA.md. To approve, type `! python3 scripts/move.py approve` "
+                "yourself (agents can't approve for you).")
     recs = state["items"]
     for item in items:
         if item["kind"] == kit.TICKET:
@@ -36,10 +37,13 @@ def next_step(items, state):
             "bar": f"Session: dispatch reviewer with `STAGE: {iid}` `MODE: bar`.",
             "ready": f"Session: dispatch builder with `STAGE: {iid}`.",
             "building": f"Session: dispatch builder with `STAGE: {iid}` (it resumes where it stopped).",
-            "review": (f"Session: `python3 scripts/ship.py {iid}`." if verdict == "pass" else
+            "review": (f"Session: if the pass listed `must-fix:` items, dispatch builder with "
+                       f"`STAGE: {iid}` to apply them; then `python3 scripts/ship.py {iid}`."
+                       if verdict == "pass" else
                        f"Session: dispatch reviewer with `STAGE: {iid}` `MODE: final`."),
             "stopped": f"Owner: {iid} failed review twice. Session brings both verdicts and "
-                       "a recommendation (usually: split the stage).",
+                       "a recommendation (usually: split the stage). To continue, the owner "
+                       f"types `! python3 scripts/move.py owner {iid} resume \"<decision>\"`.",
         }
         if st in steps:
             return steps[st]

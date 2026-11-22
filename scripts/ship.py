@@ -8,6 +8,7 @@ Order matters and is fixed: bring main in, re-run checks, record 'shipped',
 then merge to main and push. Records never trail the code.
 """
 import os
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -40,10 +41,14 @@ def ship(item_id):
         raise KitError("uncommitted changes; commit them first.")
 
     main = cfg["main_branch"]
-    kit.git("merge", "--no-edit", "-q", main, check=False)
-    if kit.git("diff", "--name-only", "--diff-filter=U"):
-        kit.git("merge", "--abort", check=False)
-        raise KitError(f"{main} conflicts with {branch}; the builder resolves it on {branch}.")
+    res = subprocess.run(["git", "merge", "--no-edit", "-q", main], cwd=kit.ROOT,
+                         capture_output=True, text=True)
+    if res.returncode != 0:
+        if kit.merging():
+            kit.git("merge", "--abort", check=False)
+        raise KitError(f"bringing {main} into {branch} failed — nothing was shipped. "
+                       f"The builder runs `python3 scripts/move.py catchup` on {branch} and "
+                       f"resolves it.\n{(res.stderr or res.stdout).strip()}")
 
     ok, out = kit.run_checks(stage_arg)
     print(out)
@@ -63,6 +68,9 @@ def ship(item_id):
         res = kit.git("push", "-q", "origin", main, check=False)
         print(res or f"pushed {main}")
     print(f"{item_id} shipped to {main}")
+    preview = cfg.get("preview")
+    print("SHOW THE OWNER: " + (preview or "tell them, in one line, how to open the app and "
+                                "what they can now do."))
 
 
 if __name__ == "__main__":

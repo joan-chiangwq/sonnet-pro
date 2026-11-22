@@ -77,7 +77,7 @@ class GateDispatch(HookCase):
 
     def test_order_enforced(self):
         self.assertEqual(self.p.run("move.py", "approve").returncode, 0)
-        self.denies("gate_dispatch", self.agent("reviewer", "STAGE: S1 MODE: bar"), "'bar'")
+        self.denies("gate_dispatch", self.agent("reviewer", "STAGE: S1 MODE: bar"), "at bar")
         self.denies("gate_dispatch", self.agent("builder", "STAGE: S1"), "not ready")
         self.assertEqual(self.p.run("move.py", "S1", "bar").returncode, 0)
         self.allows("gate_dispatch", self.agent("reviewer", "STAGE: S1\nMODE: bar"))
@@ -182,3 +182,69 @@ class GuardGit(HookCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Fixes(HookCase):
+    """Cases added after the pre-trial review."""
+
+    def agent(self, kind, prompt):
+        return {"tool_name": "Agent", "tool_input": {"subagent_type": kind, "prompt": prompt}}
+
+    def to_building(self):
+        run = self.p.run
+        self.assertEqual(run("move.py", "approve").returncode, 0)
+        self.assertEqual(run("move.py", "S1", "bar").returncode, 0)
+        self.p.write("tests/acceptance/S1/a.test.js", "//\n")
+        self.p.commit_all("✅ test(S1): bar")
+        self.assertEqual(run("move.py", "S1", "ready").returncode, 0)
+        self.assertEqual(run("move.py", "S1", "building").returncode, 0)
+
+    def test_reviewer_fix_mode_mid_build(self):
+        self.to_building()
+        self.allows("gate_dispatch", self.agent("reviewer", "STAGE: S1 MODE: fix"))
+        self.denies("gate_dispatch", self.agent("reviewer", "STAGE: S1 MODE: bar"))
+
+    def test_builder_back_for_must_fix_only_after_pass(self):
+        self.to_building()
+        self.assertEqual(self.p.run("move.py", "S1-T1", "building").returncode, 0)
+        self.p.write("src/item.js", "x\n")
+        self.p.commit_all("✨ feat(S1-T1): add the item model")
+        self.assertEqual(self.p.run("move.py", "S1-T1", "built").returncode, 0)
+        self.assertEqual(self.p.run("move.py", "S1", "review").returncode, 0)
+        self.denies("gate_dispatch", self.agent("builder", "STAGE: S1"))
+        self.p.run("move.py", "verdict", "S1", "final", "pass", "must-fix: rename button")
+        self.allows("gate_dispatch", self.agent("builder", "STAGE: S1"))
+
+    def test_only_owner_approves(self):
+        self.denies("guard_lanes", bash("python3 scripts/move.py approve"), "owner")
+        self.denies("guard_lanes", bash("python3 scripts/move.py owner S1 resume go"), "owner")
+
+    def test_settings_files_are_code(self):
+        self.allows("guard_lanes", write("package.json", "{}", **BUILDER))
+        self.denies("guard_lanes", write("package.json", "{}", **REVIEWER))
+        self.denies("guard_lanes", write("vitest.config.ts", "x"))
+
+    def test_files_list_frozen_after_bar(self):
+        self.to_building()
+        self.denies("protect_board", edit("planning/board.md", "files: src/item.js",
+                                          "files: src/*"), "frozen")
+
+    def test_files_list_editable_before_bar_frozen(self):
+        self.assertEqual(self.p.run("move.py", "approve").returncode, 0)
+        self.assertEqual(self.p.run("move.py", "S1", "bar").returncode, 0)
+        self.allows("protect_board", edit("planning/board.md", "files: src/item.js",
+                                          "files: src/*", **REVIEWER))
+
+    def test_merge_commit_allowed_while_merging(self):
+        self.to_building()
+        self.p.git("switch", "-q", "main")
+        self.p.write("src/item.js", "main\n")
+        self.p.commit_all("🐛 fix: on main")
+        self.p.git("switch", "-q", "stage/S1")
+        self.p.write("src/item.js", "stage\n")
+        self.p.commit_all("✨ feat(S1): on stage")
+        self.p.run("move.py", "catchup")
+        self.p.write("src/item.js", "resolved\n")
+        self.p.git("add", "src/item.js")
+        self.allows("guard_git", bash("git commit -m '🔀 merge(S1): bring main in'"))
+        self.denies("guard_git", bash("git commit -m 'merge'"), "bring main in")

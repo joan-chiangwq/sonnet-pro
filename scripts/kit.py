@@ -34,7 +34,14 @@ DEFAULT_CONFIG = {
     "code_exts": [".py", ".sh", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx",
                   ".swift", ".m", ".h", ".kt", ".java", ".dart", ".go", ".rs",
                   ".rb", ".sql", ".css", ".scss", ".html", ".vue", ".svelte"],
+    "config_files": ["package.json", "tsconfig*.json", "*.config.*", ".eslintrc*",
+                     "Package.swift", "pyproject.toml", "*.xcodeproj/*"],
+    "always_allowed": ["package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock",
+                       "Package.resolved"],
+    "acceptance_proof": "",
+    "preview": "",
     "max_tickets": 5,
+    "max_plan_fails": 2,
     "main_branch": "main",
 }
 
@@ -209,8 +216,12 @@ def branch_exists(name):
 
 
 def changed_since(sha):
-    out = git("diff", "--name-only", f"{sha}..HEAD")
-    return [p for p in out.splitlines() if p]
+    """Files changed by this branch's own commits since sha — merges bringing
+    main in are left out, since that work was already shipped."""
+    main = config()["main_branch"]
+    exclude = [f"^{main}"] if branch_exists(main) else []
+    out = git("log", "--no-merges", "--name-only", "--format=", "HEAD", f"^{sha}", *exclude)
+    return sorted({p for p in out.splitlines() if p})
 
 
 def subjects_since(sha):
@@ -258,10 +269,23 @@ def run_checks(stage=None):
             return False, f"No 'acceptance' command in {CONFIG}; stage tests can't run."
         commands.append(cfg["acceptance"].replace("{stage}", stage))
     out = []
-    for cmd in commands:
+    for i, cmd in enumerate(commands):
         res = subprocess.run(cmd, shell=True, cwd=ROOT, capture_output=True, text=True)
-        tail = "\n".join((res.stdout + res.stderr).strip().splitlines()[-15:])
-        out.append(f"$ {cmd}\n{tail}\n[{'PASS' if res.returncode == 0 else 'FAIL'}]")
-        if res.returncode != 0:
+        full = res.stdout + res.stderr
+        tail = "\n".join(full.strip().splitlines()[-15:])
+        ok = res.returncode == 0
+        is_acceptance = stage and i == len(commands) - 1
+        if ok and is_acceptance and cfg["acceptance_proof"] and \
+                not re.search(cfg["acceptance_proof"], full):
+            ok = False
+            tail += ("\n[kit] the stage tests passed without proving any test ran "
+                     f"(no match for acceptance_proof). A bar that runs nothing is no bar.")
+        out.append(f"$ {cmd}\n{tail}\n[{'PASS' if ok else 'FAIL'}]")
+        if not ok:
             return False, "\n".join(out)
     return True, "\n".join(out)
+
+
+def merging():
+    """True while a merge (bringing main in) is half-done."""
+    return git("rev-parse", "-q", "--verify", "MERGE_HEAD", check=False) != ""

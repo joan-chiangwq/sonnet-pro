@@ -3,7 +3,8 @@
 
 - planning/state.json and planning/log.txt are never edited by hand.
 - planning/board.md may be edited (new stages, tickets, gap notes), but an
-  existing status may not change and a new item must start at its entry status.
+  existing status may not change, a new item must start at its entry status,
+  and a ticket's `files:` list is frozen once its stage is past 'bar'.
 - Shell commands may not write to those files or call the kit core directly;
   only the kit's own scripts and read-only commands may touch them.
 """
@@ -21,9 +22,30 @@ READ_ONLY = re.compile(r"^\s*(cat|head|tail|grep|rg|wc|less|git\s+(log|diff|show
 WRITES = re.compile(r">|\btee\b|\bsed\s+-i|\bperl\s+-i|\bmv\b|\bcp\b|\brm\b|\btruncate\b")
 
 
+FROZEN_FROM = ("ready", "building", "review", "stopped", "shipped")
+
+
 def statuses(text):
     return {i["id"]: (i["kind"], i["fields"].get("status", "").lower())
             for i in kit.parse_board(text)}
+
+
+def files_lists(text):
+    return {i["id"]: i["fields"].get("files", "") for i in kit.parse_board(text)}
+
+
+def check_files(old, new, state):
+    before, after = files_lists(old), files_lists(new)
+    for item_id, files in after.items():
+        if item_id not in before or before[item_id] == files:
+            continue
+        owner = item_id.split("-")[0] if "-T" in item_id else item_id
+        status = state["items"].get(owner, {}).get("status", "")
+        frozen = status in FROZEN_FROM or (owner.startswith("Q") and status != "todo")
+        if frozen:
+            return f"{item_id}'s files: list is frozen ({owner} is '{status}'). A ticket that " \
+                   "needs more files is a gap for the session to raise with the owner."
+    return None
 
 
 def check_board(old, new):
@@ -65,7 +87,7 @@ def main():
         else:
             a, b = ti.get("old_string", ""), ti.get("new_string", "")
             new = old.replace(a, b) if ti.get("replace_all") else old.replace(a, b, 1)
-        problem = check_board(old, new)
+        problem = check_board(old, new) or check_files(old, new, kit.read_state())
     except Exception as exc:  # fail closed: this call is known to touch the board
         deny(RULE, f"could not verify the board edit ({exc}).", path_)
     if problem:

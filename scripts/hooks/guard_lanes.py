@@ -10,8 +10,12 @@ The same rules apply to what a `git commit` records, which catches files
 written through the shell.
 
 Commands:
-  verdict / rebar               reviewer only
-  approve / owner / ship / bar  session only (owner decisions and the trunk)
+  approve / owner     the owner types these (`! python3 scripts/move.py approve`);
+                      refused from every agent, the session included
+  verdict / rebar     reviewer only
+  ship / bar          session only
+Merge commits that bring main in are exempt from the file lanes: that work
+already shipped.
 """
 import os
 import re
@@ -26,7 +30,8 @@ ALLOWED = {
     "reviewer": {"acceptance", "doc"},
     MAIN: {"harness", "doc"},
 }
-SESSION_ONLY = re.compile(r"scripts/move\.py\s+(approve|owner\b|S\d+\s+bar\b)|scripts/ship\.py")
+OWNER_ONLY = re.compile(r"scripts/move\.py\s+(approve|owner)\b")
+SESSION_ONLY = re.compile(r"scripts/move\.py\s+S\d+\s+bar\b|scripts/ship\.py")
 REVIEWER_ONLY = re.compile(r"scripts/move\.py\s+(verdict|rebar)\b")
 COMMIT_RE = re.compile(r"\bgit\s+(-C\s+\S+\s+)?commit\b")
 
@@ -68,12 +73,15 @@ def main():
     if tool != "Bash":
         sys.exit(0)
     cmd = bare(ti.get("command", ""))
+    if OWNER_ONLY.search(cmd):
+        deny(RULE, "approving and restarting are the owner's calls. Ask the owner to type "
+             "it themselves, e.g. `! python3 scripts/move.py approve`.", "bash", who)
     if SESSION_ONLY.search(cmd) and who != MAIN:
         deny(RULE, f"{who} ran a session-only command (owner decisions, starting a stage, "
              "shipping). Report back to the session instead.", "bash", who)
     if REVIEWER_ONLY.search(cmd) and who != "reviewer":
         deny(RULE, "only the reviewer records verdicts or re-freezes the bar.", "bash", who)
-    if COMMIT_RE.search(cmd):
+    if COMMIT_RE.search(cmd) and not kit.merging():
         try:
             files = staged(cmd)
         except kit.KitError as exc:

@@ -66,7 +66,9 @@ def classify(path_, cfg):
         return "acceptance"
     if kit.within(path_, cfg["harness_paths"]):
         return "harness"
-    if os.path.splitext(path_)[1].lower() in cfg["code_exts"]:
+    if kit.within(os.path.basename(path_), cfg["config_files"]) or \
+            kit.within(path_, cfg["config_files"]) or \
+            os.path.splitext(path_)[1].lower() in cfg["code_exts"]:
         return "code"
     return "doc"
 
