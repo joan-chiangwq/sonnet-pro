@@ -1,0 +1,12 @@
+{
+  "stack": "unset",
+  "checks": [],
+  "acceptance": "",
+  "acceptance_dir": "tests/acceptance",
+  "harness_paths": ["scripts/", ".claude/", "templates/", "CLAUDE.md", "WORKFLOW.md"],
+  "code_exts": [".py", ".sh", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx",
+                ".swift", ".m", ".h", ".kt", ".java", ".dart", ".go", ".rs",
+                ".rb", ".sql", ".css", ".scss", ".html", ".vue", ".svelte"],
+  "max_tickets": 5,
+  "main_branch": "main"
+}
