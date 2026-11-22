@@ -1,0 +1,10 @@
+{
+  "stack": "iphone — SwiftUI app, logic in the Core Swift package",
+  "checks": [
+    "swift test --package-path Core --skip AcceptanceTests",
+    "xcodebuild -scheme App -destination 'generic/platform=iOS Simulator' build -quiet"
+  ],
+  "acceptance": "swift test --package-path Core --filter AcceptanceTests.{stage}_",
+  "acceptance_dir": "Core/Tests/AcceptanceTests",
+  "code_exts": [".swift", ".m", ".h", ".py", ".sh"]
+}

@@ -1,0 +1,12 @@
+{
+  "stack": "web — Next.js, TypeScript, Vitest",
+  "checks": [
+    "npm run lint",
+    "npx tsc --noEmit",
+    "npx vitest run --passWithNoTests --exclude 'tests/acceptance/**'",
+    "npm run build"
+  ],
+  "acceptance": "npx vitest run tests/acceptance/{stage}",
+  "acceptance_dir": "tests/acceptance",
+  "code_exts": [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".css", ".scss", ".sql", ".py", ".sh"]
+}

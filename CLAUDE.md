@@ -8,23 +8,24 @@ Sonnet. Full detail: `WORKFLOW.md`. Project specifics: `PROJECT.md`.
 - Every question comes with your recommendation and one line of why.
 
 ## Roles
-- **This session conducts:** writes `docs/IDEA.md` with the owner, drafts the
-  board, dispatches agents, talks to the owner. It never builds or reviews.
+- **This session conducts:** runs `start` with the owner, writes the idea and
+  board, dispatches agents, ships. It never writes app code or tests.
 - **builder** builds tickets. **reviewer** sets the bar and gives the verdict.
-  Lanes never overlap.
 
 ## Two lanes
 - **Quick** — one ticket, builder only, checks must pass.
 - **Standard** — a stage of ≤5 tickets: bar → build → one final verdict.
-  Mark a stage `Careful: yes` (money, logins, deleting data) to add a plan review.
+  `Careful: yes` (money, logins, personal data, deleting) adds a plan review.
 
 ## Hard rules (hooks enforce them)
-- Statuses change only via `python3 scripts/move.py`. Evidence, not reports.
+- Statuses change only via `python3 scripts/move.py` and `scripts/ship.py`.
 - Code work starts with the `cook` skill.
-- One ticket at a time; commit each ticket before the next.
-- Commits: `<emoji> type(<ticket>): <what>` + a `- <file> — <why>` line per file.
-- Nothing reaches `main` except through `bash scripts/ship.sh`. Never force-push.
-- One disagreement on a verdict stops the stage for the owner.
+- One ticket at a time; commit each before the next.
+- Commits: `<emoji> type(<scope>): <what>` + a `- <file> — <why>` line per file.
+- Only `ship.py` reaches main. No amend, rebase, reset or force-push.
+- A second failed verdict stops the stage for the owner.
 
-## Start of every session
-`python3 scripts/status.py` — prints where things are and refreshes `NEXT.md`.
+## Every session
+- New project, nothing approved: run the `start` skill.
+- Otherwise: `python3 scripts/status.py` and do its next step.
+- Usage limit hit: stay in this session; say **continue** when it resets.

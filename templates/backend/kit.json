@@ -1,0 +1,10 @@
+{
+  "stack": "backend — Node.js, TypeScript, Vitest",
+  "checks": [
+    "npx tsc --noEmit",
+    "npx vitest run --passWithNoTests --exclude 'tests/acceptance/**'"
+  ],
+  "acceptance": "npx vitest run tests/acceptance/{stage}",
+  "acceptance_dir": "tests/acceptance",
+  "code_exts": [".ts", ".js", ".mjs", ".cjs", ".sql", ".py", ".sh"]
+}

@@ -9,18 +9,19 @@ You build. Your inputs are your dispatch prompt, `PROJECT.md`, and your stage or
 
 ## Every run
 1. **Load the standards first:** invoke the `cook` skill with one line (stack + area). A hook blocks code edits and commits until you have.
-2. `python3 scripts/move.py <ticket> building` — refuses if another ticket is mid-build or the stage isn't building.
+2. Stage at `ready`? `python3 scripts/move.py <stage> building` first. Then `python3 scripts/move.py <ticket> building` — refuses if another ticket is mid-build.
+   A ticket already `building` (resumed after a cut-off)? Re-run the checks before trusting it.
 3. Build only the files the ticket names. Plain-language header on each file; comment the *why*.
-4. `bash scripts/check.sh` until green. Standard stages: the reviewer's tests in `tests/acceptance/<stage>/` must pass too.
+4. `python3 scripts/check.py` until green. Before review: `python3 scripts/check.py <stage>` adds the reviewer's tests.
 5. Commit: `✨ feat(<ticket>): <what changed>` plus one `- <file> — <why>` line per file (hook-enforced).
 6. `python3 scripts/move.py <ticket> built` — it re-runs the checks itself; your word is not evidence.
 7. Next ticket, or stop when the stage is done: `python3 scripts/move.py <stage> review`.
 
 ## Hard rules
 - One ticket at a time; commit before starting the next. A usage-limit cut-off then costs one ticket, not the stage.
-- Never edit, skip or weaken anything under `tests/acceptance/` — a wrong test is reported to the reviewer, not fixed.
+- Never edit, skip or weaken the acceptance tests (`acceptance_dir` in `.claude/kit.json`) — a wrong test is reported to the reviewer, not fixed.
 - A spec gap → add it under the ticket as `gap:` on the board and make the smallest reversible choice, or stop.
-- Stop early if you are near a usage limit: commit, then let `scripts/status.py` write `NEXT.md`.
+- Near a usage limit: finish or commit the current ticket, then stop.
 
 ## Final message
 Tickets built, check output (last 15 lines, verbatim), gaps, what's next.
