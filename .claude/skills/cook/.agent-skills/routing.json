@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "entries": {
+    "60cc940d5557f044": {
+      "intent": "code-quality",
+      "skills": [
+        "standards/global/SKILL.md",
+        "standards/global/refs/architecture.md",
+        "standards/swift/SKILL.md",
+        "standards/swift/refs/testing.md",
+        "standards/swift/refs/memory-management.md",
+        "standards/macos/SKILL.md",
+        "standards/macos/refs/localization.md"
+      ],
+      "canonical_tags": [
+        "domain:swift",
+        "domain:macos",
+        "concern:architecture"
+      ],
+      "confidence": "high",
+      "fallback": false,
+      "degraded": [],
+      "vocab_checksum": "sha256:3b6d637f82f3975600c24a3e9acea7dd2961cd27df2e0a2fe050a9cbc62bd52f",
+      "index_checksums": {
+        "standards/swift/_INDEX.md": "sha256:3df03886e3b9e2614ed0b9e9106f28804e335c56e546252fb7d30de553cbc660",
+        "standards/macos/_INDEX.md": "sha256:398f20e471d427e00f75aa6f2c92f92585e11fff211936b986e17fed16866cd2",
+        "standards/global/_INDEX.md": "sha256:4a6477f61295668518a13afafd5cf2a2f028bb7ad40a4a6883d1eb52f01ba1ca"
+      },
+      "decided_at": "2026-07-04T05:41:21Z",
+      "mode": "auto"
+    },
+    "e43d87f98d236294": {
+      "intent": "refactor",
+      "skills": [
+        "standards/global/SKILL.md",
+        "standards/global/refs/architecture.md",
+        "standards/global/refs/error-handling.md"
+      ],
+      "canonical_tags": [
+        "concern:architecture",
+        "concern:error-handling"
+      ],
+      "confidence": "high",
+      "fallback": false,
+      "degraded": [],
+      "vocab_checksum": "sha256:3b6d637f82f3975600c24a3e9acea7dd2961cd27df2e0a2fe050a9cbc62bd52f",
+      "index_checksums": {
+        "standards/global/_INDEX.md": "sha256:4a6477f61295668518a13afafd5cf2a2f028bb7ad40a4a6883d1eb52f01ba1ca"
+      },
+      "decided_at": "2026-07-09T09:34:16Z",
+      "mode": "auto"
+    },
+    "98e4c9b5ff3a377f": {
+      "intent": "feature",
+      "skills": [
+        "standards/global/SKILL.md",
+        "standards/global/refs/error-handling.md",
+        "standards/global/refs/architecture.md"
+      ],
+      "canonical_tags": [
+        "concern:error-handling",
+        "concern:architecture"
+      ],
+      "confidence": "medium",
+      "fallback": false,
+      "degraded": [],
+      "vocab_checksum": "sha256:3b6d637f82f3975600c24a3e9acea7dd2961cd27df2e0a2fe050a9cbc62bd52f",
+      "index_checksums": {
+        "standards/global/_INDEX.md": "sha256:4a6477f61295668518a13afafd5cf2a2f028bb7ad40a4a6883d1eb52f01ba1ca"
+      },
+      "decided_at": "2026-07-10T14:08:35Z",
+      "mode": "auto"
+    },
+    "e2cabe7a42299314": {
+      "intent": "review-code",
+      "skills": [
+        "standards/global/SKILL.md",
+        "standards/global/refs/error-handling.md",
+        "standards/global/refs/architecture.md"
+      ],
+      "canonical_tags": [
+        "concern:error-handling",
+        "concern:architecture"
+      ],
+      "confidence": "high",
+      "fallback": false,
+      "degraded": [],
+      "vocab_checksum": "sha256:3b6d637f82f3975600c24a3e9acea7dd2961cd27df2e0a2fe050a9cbc62bd52f",
+      "index_checksums": {
+        "standards/global/_INDEX.md": "sha256:4a6477f61295668518a13afafd5cf2a2f028bb7ad40a4a6883d1eb52f01ba1ca"
+      },
+      "decided_at": "2026-07-12T15:38:14Z",
+      "mode": "auto"
+    },
+    "dd9aef015dd82471": {
+      "intent": "review",
+      "skills": [
+        "standards/global/SKILL.md",
+        "standards/global/refs/security.md",
+        "standards/global/refs/error-handling.md",
+        "standards/global/refs/architecture.md"
+      ],
+      "canonical_tags": [
+        "concern:security",
+        "concern:error-handling",
+        "concern:architecture",
+        "domain:swift"
+      ],
+      "confidence": "high",
+      "fallback": false,
+      "degraded": [],
+      "vocab_checksum": "sha256:3b6d637f82f3975600c24a3e9acea7dd2961cd27df2e0a2fe050a9cbc62bd52f",
+      "index_checksums": {
+        "standards/global/_INDEX.md": "sha256:4a6477f61295668518a13afafd5cf2a2f028bb7ad40a4a6883d1eb52f01ba1ca"
+      },
+      "decided_at": "2026-07-24T18:37:17Z",
+      "mode": "auto"
+    },
+    "9333991f0b106945": {
+      "intent": "write-component",
+      "skills": [
+        "standards/global/SKILL.md",
+        "standards/global/refs/architecture.md",
+        "standards/global/refs/auth.md",
+        "standards/flutter/SKILL.md",
+        "standards/dart/SKILL.md"
+      ],
+      "canonical_tags": [
+        "flutter",
+        "dart",
+        "architecture",
+        "auth"
+      ],
+      "confidence": "high",
+      "fallback": false,
+      "degraded": [],
+      "vocab_checksum": "sha256:3b6d637f82f3975600c24a3e9acea7dd2961cd27df2e0a2fe050a9cbc62bd52f",
+      "index_checksums": {
+        "standards/global/_INDEX.md": "sha256:4a6477f61295668518a13afafd5cf2a2f028bb7ad40a4a6883d1eb52f01ba1ca"
+      },
+      "decided_at": "2026-07-30T19:06:06Z",
+      "mode": "auto"
+    }
+  }
+}
